@@ -1,0 +1,139 @@
+1. read_next_log_line returns wrong error before any operation
+
+Steps:
+
+Initialize library.
+
+Call read_next_log_line() before starting any hashing.
+
+Expected: HASH_ERROR_LOG_EMPTY or HASH_ERROR_NOT_INITIALIZED.
+
+Actual: Function returned 1, which is not a documented error code.
+
+2. Calling init() twice does not return ALREADY_INITIALIZED
+
+Steps:
+
+Create HashLibrary.
+
+Call init() once (OK).
+
+Call init() again.
+
+Expected: HASH_ERROR_ALREADY_INITIALIZED.
+
+Actual: Function returned 0 (HASH_ERROR_OK) instead.
+
+3. terminate() before init() returns OK instead of NOT_INITIALIZED
+
+Steps:
+
+Create HashLibrary but do not call init().
+
+Call terminate().
+
+Expected: HASH_ERROR_NOT_INITIALIZED or HASH_ERROR_EXCEPTION.
+
+Actual: Function returned 0 (HASH_ERROR_OK).
+
+4. hash_directory() works without initialization
+
+Steps:
+
+Create HashLibrary without calling init().
+
+Call hash_directory(path).
+
+Expected: HASH_ERROR_NOT_INITIALIZED.
+
+Actual: Function returned 0 (HASH_ERROR_OK) and started operation.
+
+5. read_next_log_line returns corrupted file path
+
+Steps:
+
+Initialize library.
+
+Hash a directory with one file f.txt.
+
+Read next log line.
+
+Expected: Log line containing "f.txt".
+
+Actual: Log contained corrupted/duplicated characters in file path (//ttmmpp//ppyytteesstt...) → encoding/memory corruption.
+
+6. read_next_log_line returns OK when log is empty
+
+Steps:
+
+Initialize library.
+
+Ensure no hashing operations are active.
+
+Call read_next_log_line().
+
+Expected: HASH_ERROR_LOG_EMPTY.
+
+Actual: Returned 0 (HASH_ERROR_OK) with no log line.
+
+7. read_next_log_line works without initialization
+
+Steps:
+
+Create HashLibrary but do not call init().
+
+Call read_next_log_line().
+
+Expected: HASH_ERROR_NOT_INITIALIZED.
+
+Actual: Function returned 0 (HASH_ERROR_OK).
+
+8. get_status() with invalid ID returns OK instead of error
+
+Steps:
+
+Initialize library.
+
+Call get_status(0) (invalid op_id).
+
+Expected: HASH_ERROR_ARGUMENT_INVALID or HASH_ERROR_NOT_INITIALIZED.
+
+Actual: Returned 0 (HASH_ERROR_OK).
+
+9. get_status() before initialization returns OK
+
+Steps:
+
+Create HashLibrary without calling init().
+
+Call get_status(op_id).
+
+Expected: HASH_ERROR_NOT_INITIALIZED.
+
+Actual: Returned 0 (HASH_ERROR_OK).
+
+10. stop() with valid op_id returns wrong error
+
+Steps:
+
+Start hashing in a subprocess.
+
+Wait until hashing completes.
+
+Call stop(op_id).
+
+Expected: HASH_ERROR_OK (if stopped) or HASH_ERROR_EXCEPTION (if already completed).
+
+Actual: Returned 5 (HASH_ERROR_ARGUMENT_INVALID).
+
+11. stop() before initialization returns wrong error
+
+Steps:
+
+Create HashLibrary without calling init().
+
+Call stop(1).
+
+Expected: HASH_ERROR_NOT_INITIALIZED.
+
+Actual: Returned 5 (HASH_ERROR_ARGUMENT_INVALID).
